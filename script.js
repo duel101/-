@@ -206,7 +206,7 @@ downloadBtn.addEventListener("click", async function () {
     }, "image/png");
 
   } catch (e) {
-    alert("저장에 실패했어요. F12 → Console의 에러를 확인하세요.");
+    alert("저장 실패: " + (e && e.message ? e.message : (e && e.type) || String(e)));
     console.error(e);
   } finally {
     cardBox.classList.remove("exporting");
