@@ -184,7 +184,7 @@ downloadBtn.addEventListener("click", async function () {
     ctx.fillStyle = CARD_COLOR;
     ctx.fillRect(0, 0, out.width, out.height);
     await drawSlotsToCanvas(ctx, k);
-
+    alert("4 사진 그리기 완료");
     // 3) 검은 상자 + 글자를 위에 얹기
     ctx.drawImage(overlay, 0, 0);
     alert("5 이미지 생성 완료");
