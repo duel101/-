@@ -217,3 +217,12 @@ input {
   margin: 0 4px;
   cursor: pointer;
 }
+
+@media (max-width: 640px) {
+  .editor { flex-direction: column; align-items: center; gap: 16px; margin-top: 20px; padding: 0 10px; }
+  .preview, .controls { width: 100%; max-width: 564px; padding: 16px; overflow: hidden; }
+  input { font-size: 16px; }
+  #searchInput { width: 60%; }
+  #results { grid-template-columns: repeat(auto-fill, 80px); }
+  #results img { width: 80px; height: 80px; }
+}

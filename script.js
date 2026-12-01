@@ -151,6 +151,7 @@ downloadBtn.addEventListener("click", async function () {
       scale: EXPORT_SCALE,
       backgroundColor: null,
       useCORS: true,
+      windowWidth: 1024,
       scrollX: 0,
       scrollY: 0,
       onclone: function (clonedDoc) {
@@ -162,7 +163,10 @@ downloadBtn.addEventListener("click", async function () {
         c.style.left = "0";
         c.style.margin = "0";
         c.style.width = EXPORT_W + "px";
+        c.style.transform = "none";
+        c.style.marginBottom = "0";
         c.style.height = EXPORT_H + "px";
+
         clonedDoc.getElementById("slots").style.display = "none";
       }
     });
@@ -182,13 +186,24 @@ downloadBtn.addEventListener("click", async function () {
     ctx.drawImage(overlay, 0, 0);
 
     out.toBlob(function (blob) {
+      if (!blob) { alert("이미지 생성에 실패했어요."); return; }
       const name = previewText.textContent.trim().replace(/[\\/:*?"<>|]/g, "") || "card";
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = name + ".png";
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const url = URL.createObjectURL(blob);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+      if (!isMobile) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name + ".png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+        return;
+      }
+      showSaveSheet(url, blob, name);
     }, "image/png");
+
   } catch (e) {
     alert("저장에 실패했어요. F12 → Console의 에러를 확인하세요.");
     console.error(e);
@@ -315,3 +330,45 @@ document.getElementById("clearAllBtn").addEventListener("click", function () {
 });
 
 renderSlots();
+
+function fitCard() {
+  const box = cardBox.parentElement;
+  const cs = getComputedStyle(box);
+  const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const s = Math.min(1, avail / 514);
+  cardBox.style.transformOrigin = "top left";
+  cardBox.style.transform = s < 1 ? "scale(" + s + ")" : "";
+  cardBox.style.marginBottom = s < 1 ? (-512 * (1 - s)) + "px" : "";
+}
+window.addEventListener("resize", fitCard);
+window.addEventListener("orientationchange", fitCard);
+fitCard();
+
+function showSaveSheet(url, blob, name) {
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;overflow:auto;text-align:center;padding:16px;box-sizing:border-box;color:#fff";
+  const msg = document.createElement("p");
+  msg.textContent = "이미지를 길게 눌러 저장하거나, 아래 버튼을 누르세요";
+  const img = document.createElement("img");
+  img.src = url;
+  img.style.cssText = "max-width:100%;border-radius:8px";
+  const row = document.createElement("div");
+  row.style.cssText = "margin-top:16px";
+  const file = new File([blob], name + ".png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    const shareBtn = document.createElement("button");
+    shareBtn.textContent = "저장 / 공유";
+    shareBtn.style.cssText = "padding:12px 20px;font-size:16px;margin-right:8px";
+    shareBtn.onclick = function () { navigator.share({ files: [file] }).catch(function () {}); };
+    row.appendChild(shareBtn);
+  }
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "닫기";
+  closeBtn.style.cssText = "padding:12px 20px;font-size:16px";
+  closeBtn.onclick = function () { ov.remove(); URL.revokeObjectURL(url); };
+  row.appendChild(closeBtn);
+  ov.appendChild(msg);
+  ov.appendChild(img);
+  ov.appendChild(row);
+  document.body.appendChild(ov);
+}
