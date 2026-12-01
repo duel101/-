@@ -115,6 +115,7 @@ async function drawSlotsToCanvas(ctx, k) {
     if (!slotImages[i]) continue;
     const sh = shapes[i];
     const img = await loadImage(slotImages[i]);
+    alert("3 사진 로드 완료");
 
     ctx.save();
     ctx.beginPath();
@@ -146,6 +147,7 @@ downloadBtn.addEventListener("click", async function () {
 
   try {
     await document.fonts.ready;
+    alert("1 폰트 준비 완료");
 
     // 1) 검은 상자 + 글자만 캡처 (사진 칸과 카드 배경은 숨김)
     const overlay = await html2canvas(cardBox, {
@@ -185,7 +187,7 @@ downloadBtn.addEventListener("click", async function () {
 
     // 3) 검은 상자 + 글자를 위에 얹기
     ctx.drawImage(overlay, 0, 0);
-
+    alert("5 이미지 생성 완료");
     out.toBlob(function (blob) {
       if (!blob) { alert("이미지 생성에 실패했어요."); return; }
       const name = previewText.textContent.trim().replace(/[\\/:*?"<>|]/g, "") || "card";
