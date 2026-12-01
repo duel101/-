@@ -97,14 +97,38 @@ const EXPORT_W = 514;            // 테두리를 뺀 저장 크기
 const EXPORT_H = 512;
 const CARD_COLOR = "#e8d3a0";
 
-function loadImage(src) {
+function withTimeout(promise, ms, msg) {
+  let t;
+  const timer = new Promise(function (resolve, reject) {
+    t = setTimeout(function () { reject(new Error(msg)); }, ms);
+  });
+  return Promise.race([promise, timer]).then(
+    function (v) { clearTimeout(t); return v; },
+    function (e) { clearTimeout(t); throw e; }
+  );
+}
+
+function imageFromUrl(url) {
   return new Promise(function (resolve, reject) {
     const img = new Image();
-    img.crossOrigin = "anonymous";
     img.onload = function () { resolve(img); };
-    img.onerror = function () { reject(new Error("이미지 불러오기 실패: " + src)); };
-    img.src = src;
+    img.onerror = function () { reject(new Error("이미지 불러오기 실패")); };
+    img.src = url;
   });
+}
+
+async function loadImage(src) {
+  try {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    if (window.createImageBitmap) {
+      return await createImageBitmap(blob);
+    }
+    return await imageFromUrl(URL.createObjectURL(blob));
+  } catch (e) {
+    return await imageFromUrl(src);
+  }
 }
 
 // 사진 칸을 캔버스에 직접 그림 (도형 오리기 + 늘려서 채우기)
