@@ -178,7 +178,9 @@ downloadBtn.addEventListener("click", async function () {
       scale: EXPORT_SCALE,
       backgroundColor: null,
       useCORS: true,
-      windowWidth: 1024,
+      logging: false,
+      imageTimeout: 3000,
+      ignoreElements: function (el) { return el.id === "slots"; }, windowWidth: 1024,
       scrollX: 0,
       scrollY: 0,
       onclone: function (clonedDoc) {
@@ -194,7 +196,8 @@ downloadBtn.addEventListener("click", async function () {
         c.style.marginBottom = "0";
         c.style.height = EXPORT_H + "px";
 
-        clonedDoc.getElementById("slots").style.display = "none";
+        const s = clonedDoc.getElementById("slots");
+        if (s) s.remove();
       }
     });
 
