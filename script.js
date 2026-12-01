@@ -74,7 +74,6 @@ function renderResults(cards) {
     img.src = src;
     img.alt = c.name;
     img.title = c.ko ? c.ko + " (" + c.name + ")" : c.name;
-    img.loading = "lazy";
 
     img.addEventListener("click", function () {
       fillSlot(src);
@@ -180,7 +179,10 @@ downloadBtn.addEventListener("click", async function () {
       useCORS: true,
       logging: false,
       imageTimeout: 3000,
-      ignoreElements: function (el) { return el.id === "slots"; }, windowWidth: 1024,
+      ignoreElements: function (el) {
+        return el.id === "slots" || (el.classList && el.classList.contains("controls"));
+      },
+      windowWidth: 1024,
       scrollX: 0,
       scrollY: 0,
       onclone: function (clonedDoc) {
