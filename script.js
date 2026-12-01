@@ -198,6 +198,8 @@ downloadBtn.addEventListener("click", async function () {
       }
     });
 
+    alert("2 글자 캡처 완료");
+
     // 2) 바닥 캔버스: 배경색 + 사진 칸
     const out = document.createElement("canvas");
     out.width = overlay.width;
