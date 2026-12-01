@@ -100,8 +100,9 @@ const CARD_COLOR = "#e8d3a0";
 function loadImage(src) {
   return new Promise(function (resolve, reject) {
     const img = new Image();
+    img.crossOrigin = "anonymous";
     img.onload = function () { resolve(img); };
-    img.onerror = reject;
+    img.onerror = function () { reject(new Error("이미지 불러오기 실패: " + src)); };
     img.src = src;
   });
 }
