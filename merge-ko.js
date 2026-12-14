@@ -54,9 +54,10 @@ async function main() {
 
   // cards.json에 합치기
   let matched = 0;
-  cards.forEach(function (c) {
-    if (koById[c.id]) { c.ko = koById[c.id]; matched++; }
-  });
+   cards.forEach(function (c) {
+   const ko = koById[c.base || c.id];
+   if (ko) { c.ko = ko; matched++; }
+   });
 
   fs.writeFileSync("cards.json", JSON.stringify(cards));
   console.log("한국어 이름 연결: " + matched + " / " + cards.length + "장");
